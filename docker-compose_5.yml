@@ -1,0 +1,30 @@
+services:
+  ecommerce-api:
+    image: my-ecommerce-api:latest          # image Spring Boot của bạn
+    container_name: ecommerce-api
+    restart: unless-stopped
+    expose:
+      - "8080"                              # chỉ mở trong mạng Docker, KHÔNG publish ra Host/Internet
+    environment:
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info,prometheus
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"                         # Dev xem dashboard tại http://<host>:9090
+    volumes:
+      # Bind mount: nạp file cấu hình từ Host vào container (chỉ đọc)
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # Named volume: giữ dữ liệu metrics khi container bị xóa/tạo lại
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'            # bật API POST /-/reload để nạp lại cấu hình
+    depends_on:
+      - ecommerce-api
+
+volumes:
+  prometheus_data:

@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus tự giám sát chính nó
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Backend E-commerce: gọi thẳng bằng TÊN SERVICE trong mạng Docker
+  - job_name: 'ecommerce-api'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ecommerce-api:8080']
